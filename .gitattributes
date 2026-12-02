@@ -1,0 +1,8 @@
+# Mantém scripts shell com quebra de linha LF (evita erro ": bad interpreter" no Linux)
+*.sh text eol=lf
+
+# Arquivos PHP/texto normalizados para LF no repositório
+*.php text eol=lf
+*.md text eol=lf
+*.json text eol=lf
+*.sql text eol=lf

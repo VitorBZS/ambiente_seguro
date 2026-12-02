@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel — Ambiente Seguro</title>
+    <link rel="stylesheet" href="css/tokens.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+    <header class="app-header">
+        <div class="header-inner">
+            <div class="header-brand-nav">
+                <div class="brand-block">
+                    <span class="brand-title">Ambiente Seguro</span>
+                    <span class="brand-sub">Monitoramento Ambiental Educacional</span>
+                </div>
+                <button type="button" id="btn-nav-toggle" class="nav-toggle" aria-expanded="false" aria-controls="main-nav">
+                    Menu
+                </button>
+                <nav id="main-nav" class="main-nav">
+                    <button type="button" class="nav-tab active" data-view="painel">Painel</button>
+                    <a href="simulator/index.html" id="link-simulator" class="nav-tab">Simulador</a>
+                    <button type="button" class="nav-tab" data-view="boletins">Boletins</button>
+                    <button type="button" class="nav-tab" data-view="alertas">Alertas</button>
+                </nav>
+            </div>
+            <div class="header-user">
+                <span class="user-meta">
+                    <strong id="username-display">...</strong> · <span id="user-role-badge">...</span>
+                </span>
+                <button type="button" id="btn-logout" class="btn-header-logout" style="display:none;">Sair</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="dashboard-container">
+        <!-- VIEW 1: PAINEL -->
+        <section id="view-painel" class="view-section active">
+            <div class="page-title-row">
+                <div>
+                    <h1>Painel</h1>
+                    <p class="page-subtitle" id="overview-timestamp">Resumo do último boletim aprovado</p>
+                </div>
+            </div>
+
+            <!-- CONDIÇÕES E PREVISÃO DO TEMPO REAL (fonte externa) -->
+            <div class="section-heading-row">
+                <h2 class="section-heading" id="weather-heading">Condições e previsão do tempo — Matão-SP</h2>
+                <span id="weather-status-badge" class="badge badge-muted">Carregando…</span>
+            </div>
+
+            <div id="weather-unavailable" class="unavailable-box" hidden>
+                <strong>Previsão do tempo indisponível</strong>
+                <p id="weather-unavailable-msg">A previsão do tempo real não está disponível no momento.</p>
+            </div>
+
+            <div id="weather-content">
+                <div class="weather-grid">
+                    <article class="card weather-card weather-current">
+                        <div class="weather-card-top">
+                            <h3>Condições atuais</h3>
+                            <span class="badge badge-muted" id="weather-source-badge">—</span>
+                        </div>
+                        <div class="weather-now">
+                            <span class="weather-now-icon" id="weather-now-icon" aria-hidden="true">–</span>
+                            <div>
+                                <div class="weather-value" id="weather-temp">-- °C</div>
+                                <div class="weather-condition" id="weather-condition">Carregando…</div>
+                            </div>
+                        </div>
+                        <div class="weather-metrics" id="weather-metrics"></div>
+                    </article>
+
+                    <article class="card weather-card">
+                        <div class="weather-card-top">
+                            <h3>Próximas 24 horas</h3>
+                            <span class="badge badge-muted">Por hora</span>
+                        </div>
+                        <div id="weather-hourly-chart" class="weather-chart"></div>
+                        <p class="muted-note" id="weather-hourly-note" style="margin:0;"></p>
+                    </article>
+                </div>
+
+                <article class="card">
+                    <div class="weather-card-top">
+                        <h3>Previsão para os próximos dias</h3>
+                    </div>
+                    <div id="weather-daily" class="weather-daily-grid"></div>
+                </article>
+
+                <article class="card">
+                    <div class="weather-card-top">
+                        <h3>Avisos meteorológicos oficiais</h3>
+                        <span class="badge badge-muted">Fonte externa</span>
+                    </div>
+                    <div id="weather-alerts"></div>
+                    <p class="muted-note">Avisos simulados desta aplicação ficam na aba Alertas, separados destes.</p>
+                </article>
+
+                <article class="card">
+                    <div class="weather-card-top">
+                        <h3>Fonte e horários</h3>
+                    </div>
+                    <div class="weather-provenance" id="weather-provenance"></div>
+                </article>
+            </div>
+
+            <!-- ÚLTIMO BOLETIM APROVADO -->
+            <h2 class="section-heading">Último boletim aprovado</h2>
+            <div class="card summary-highlight" id="last-approved-card">
+                <div class="card-header-flex">
+                    <span class="summary-eyebrow">Boletim aprovado mais recente</span>
+                    <span id="last-approved-badge" class="badge badge-muted">Nenhum</span>
+                </div>
+                <div class="summary-headline" id="last-approved-title">Nenhum boletim aprovado ainda</div>
+                <p class="page-subtitle" id="last-approved-subinfo">
+                    Aprove um boletim na aba Boletins para que o resumo apareça aqui.
+                </p>
+                <div id="last-approved-summary"></div>
+                <div class="summary-meta-list">
+                    <div class="summary-meta-item">
+                        <span>Aprovado em</span>
+                        <strong id="last-approved-when">--</strong>
+                    </div>
+                    <div class="summary-meta-item">
+                        <span>Disponível em Alertas</span>
+                        <strong id="last-approved-expires">--</strong>
+                    </div>
+                </div>
+                <div class="page-actions" style="margin-top:14px;">
+                    <button type="button" id="btn-go-alerts" class="btn btn-outline">Ver em Alertas</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 2: BOLETINS (REVISÃO) -->
+        <section id="view-boletins" class="view-section">
+            <div class="page-title-row">
+                <div>
+                    <h1>Boletins</h1>
+                    <p class="page-subtitle">Revise os boletins gerados e aprove ou recuse antes de qualquer exibição.</p>
+                </div>
+            </div>
+
+            <div class="bulletins-layout-grid">
+                <div class="card">
+                    <div class="card-header-flex">
+                        <h2>Boletins gerados</h2>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table responsive-card-table">
+                            <thead>
+                                <tr>
+                                    <th>N°</th>
+                                    <th>Título</th>
+                                    <th>Situação</th>
+                                </tr>
+                            </thead>
+                            <tbody id="bulletins-tbody">
+                                <tr><td colspan="3" style="text-align:center;">Carregando boletins...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card" id="bulletin-detail-card">
+                    <div class="card-header-flex">
+                        <h2 id="detail-bulletin-title">Selecione um boletim</h2>
+                        <span id="detail-bulletin-status" class="badge badge-muted">--</span>
+                    </div>
+                    <p class="page-subtitle" id="detail-bulletin-meta" style="margin-bottom:12px;">
+                        Clique em um boletim na lista para visualizar o texto, as fontes e as ações de revisão.
+                    </p>
+
+                    <div class="detail-block">
+                        <div class="detail-block-label">Texto gerado</div>
+                        <div class="detail-block-body" id="detail-bulletin-content">Nenhum boletim selecionado.</div>
+                    </div>
+
+                    <div class="detail-block">
+                        <div class="detail-block-label">Fontes consultadas</div>
+                        <div class="detail-block-body" id="detail-bulletin-sources">--</div>
+                    </div>
+
+                    <div id="bulletin-conflict-banner" class="conflict-banner" role="alert">
+                        Este boletim foi atualizado em outra ação. Os dados foram recarregados antes da próxima etapa.
+                    </div>
+
+                    <div id="bulletin-actions-container" class="bulletin-actions-row"></div>
+                    <p class="muted-note" id="bulletin-role-hint"></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 3: ALERTAS -->
+        <section id="view-alertas" class="view-section">
+            <div class="page-title-row">
+                <div>
+                    <h1>Alertas</h1>
+                    <p class="page-subtitle">Alertas aprovados por você. Cada alerta fica disponível por 24 horas.</p>
+                </div>
+            </div>
+            <div id="alerts-list"></div>
+        </section>
+    </main>
+
+    <footer class="app-footer">
+        Ambiente Seguro · Revisão humana obrigatória antes de qualquer alerta
+    </footer>
+
+    <script src="js/dashboard.js"></script>
+</body>
+</html>

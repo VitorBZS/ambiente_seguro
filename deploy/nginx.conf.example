@@ -1,0 +1,72 @@
+# =============================================================================
+# Ambiente Seguro — exemplo de configuração nginx (produção)
+# =============================================================================
+# Requer PHP-FPM (ex.: php8.3-fpm). Ajuste caminhos, domínio e versão do PHP.
+#
+# Pontos essenciais:
+#  - O document root DEVE ser a pasta "public/" do projeto (nunca a raiz).
+#  - As páginas protegidas (/, /index.html, /login.html, /simulator/*) precisam
+#    passar pelo front controller public/index.php para validar sessão/CSRF,
+#    mesmo existindo como arquivo estático. Isso replica o public/.htaccess.
+#  - O app monta a rota a partir de $_SERVER['REQUEST_URI']; por isso usamos
+#    "rewrite ... last" (a REQUEST_URI original é preservada).
+# =============================================================================
+
+server {
+    listen 80;
+    listen [::]:80;
+    server_name seu-dominio.example;
+
+    # Redireciona para HTTPS (remova apenas se for servir em HTTP puro).
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;                          # em nginx antigo: "listen 443 ssl http2;"
+    server_name seu-dominio.example;
+
+    ssl_certificate     /etc/letsencrypt/live/seu-dominio.example/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/seu-dominio.example/privkey.pem;
+
+    # IMPORTANTE: document root = pasta public/ do projeto.
+    root  /var/www/ambiente-seguro/public;
+    index index.php;
+
+    # Limite do corpo JSON — mantenha igual a MAX_REQUEST_BODY_BYTES no .env.
+    client_max_body_size 64k;
+
+    # ---- Roteamento equivalente ao public/.htaccess ----
+    location = /index.html { rewrite ^ /index.php last; }
+    location = /login.html { rewrite ^ /index.php last; }
+    location ^~ /simulator { rewrite ^ /index.php last; }
+
+    location / {
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    location ~ \.php$ {
+        # Ajuste o include conforme a distro (Debian/Ubuntu usam snippets/fastcgi-php.conf).
+        include snippets/fastcgi-php.conf;
+        fastcgi_pass unix:/run/php/php8.3-fpm.sock;
+        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+
+        # Informa ao PHP que a conexão é HTTPS (cookies seguros / isHttpsRequest()).
+        fastcgi_param HTTPS $https if_not_empty;
+
+        # Se houver um balanceador TLS ANTES do nginx, descomente as duas linhas
+        # abaixo e configure TRUSTED_PROXIES no .env com o IP do balanceador:
+        # fastcgi_param X-Forwarded-Proto $scheme;
+        # fastcgi_param X-Forwarded-For $proxy_add_x_forwarded_for;
+    }
+
+    # Defesa extra: bloqueia arquivos ocultos (nenhum segredo deve ficar sob public/).
+    location ~ /\.(?!well-known) { deny all; }
+
+    # Cache de estáticos (não se aplica a /simulator, que é roteado acima).
+    location ~* \.(css|js|png|jpg|jpeg|svg|ico|woff2?)$ {
+        expires 7d;
+        access_log off;
+    }
+}

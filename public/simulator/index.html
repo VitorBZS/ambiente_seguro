@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador — Ambiente Seguro</title>
+    <link rel="stylesheet" href="../css/tokens.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="app-header">
+        <div class="header-inner">
+            <div class="header-brand-nav">
+                <div class="brand-block">
+                    <span class="brand-title">Ambiente Seguro</span>
+                    <span class="brand-sub">Monitoramento Ambiental Educacional</span>
+                </div>
+                <button type="button" id="btn-nav-toggle" class="nav-toggle" aria-expanded="false" aria-controls="main-nav">Menu</button>
+                <nav id="main-nav" class="main-nav">
+                    <a href="/index.html" class="nav-tab">Painel</a>
+                    <a href="/simulator/index.html" class="nav-tab active" aria-current="page">Simulador</a>
+                    <a href="/index.html#boletins" class="nav-tab">Boletins</a>
+                    <a href="/index.html#alertas" class="nav-tab">Alertas</a>
+                </nav>
+            </div>
+            <div class="header-user">
+                <span class="user-meta"><strong id="username-display">...</strong></span>
+                <button type="button" id="btn-logout" class="btn-header-logout">Sair</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- AVISO INICIAL ÚNICO (não é barra fixa; exibido só no primeiro uso) -->
+        <div id="modal-notice" class="modal" role="dialog" aria-modal="true" aria-labelledby="notice-title">
+            <div class="modal-content">
+                <h2 id="notice-title" style="margin-bottom:12px;">Antes de começar</h2>
+                <p style="font-size:0.9rem;color:var(--text);margin-bottom:6px;">
+                    Este é um <strong>simulador educacional</strong>. As medições que você inserir são <strong>fictícias</strong>:
+                </p>
+                <ul class="notice-list">
+                    <li>Não representam condições reais de campo.</li>
+                    <li>Não geram nem substituem alertas oficiais de órgãos de defesa civil.</li>
+                    <li>Não são enviadas para fora desta aplicação.</li>
+                </ul>
+                <p class="muted-note" style="margin-bottom:14px;">Você verá este aviso apenas nesta primeira utilização.</p>
+                <button type="button" id="btn-notice-ok" class="btn btn-primary btn-block">Entendi e quero continuar</button>
+            </div>
+        </div>
+
+        <section class="card" style="margin-bottom:16px;border-left:4px solid var(--primary);">
+            <strong>Como usar:</strong>
+            <span style="color:var(--text-muted);font-size:0.92rem;">
+                Preencha os valores dos sensores abaixo e clique em <strong>Enviar dados</strong>.
+                A análise e a geração do boletim começam automaticamente — depois basta revisar e Aceitar ou Recusar.
+            </span>
+        </section>
+
+        <!-- DADOS DOS SENSORES -->
+        <section class="card">
+            <h2>1. Dados dos sensores</h2>
+
+            <!-- Chuva -->
+            <details class="sensor-details" open>
+                <summary>Chuva</summary>
+                <div class="form-group">
+                    <label for="input-rain-rate">Intensidade da chuva (mm/h):</label>
+                    <input type="number" id="input-rain-rate" class="form-control" min="0" step="0.1" value="0.0">
+                </div>
+            </details>
+
+            <!-- Temperatura / Umidade do ar -->
+            <details class="sensor-details">
+                <summary>Temperatura e umidade do ar</summary>
+                <div class="sensor-grid">
+                    <div class="form-group">
+                        <label for="input-temperature">Temperatura (°C):</label>
+                        <input type="number" id="input-temperature" class="form-control" step="0.1" value="22.0">
+                    </div>
+                    <div class="form-group">
+                        <label for="input-humidity">Umidade do ar (%):</label>
+                        <input type="number" id="input-humidity" class="form-control" min="0" max="100" step="0.1" value="60.0">
+                    </div>
+                </div>
+            </details>
+
+            <!-- Qualidade do ar -->
+            <details class="sensor-details">
+                <summary>Qualidade do ar</summary>
+                <div class="checkbox-group" style="margin-top:0;margin-bottom:10px;">
+                    <label>
+                        <input type="checkbox" id="check-omit-air-quality"> Não enviar leitura de qualidade do ar (demonstração sem este sensor)
+                    </label>
+                </div>
+                <div class="sensor-grid">
+                    <div class="form-group">
+                        <label for="input-pm10">Partículas PM10 (µg/m³):</label>
+                        <input type="number" id="input-pm10" class="form-control" min="0" step="0.1" value="20.0">
+                    </div>
+                    <div class="form-group">
+                        <label for="input-pm25">Partículas PM2.5 (µg/m³):</label>
+                        <input type="number" id="input-pm25" class="form-control" min="0" step="0.1" value="10.0">
+                    </div>
+                    <div class="form-group">
+                        <label for="input-o3">Ozônio (µg/m³):</label>
+                        <input type="number" id="input-o3" class="form-control" min="0" step="0.1" value="50.0">
+                    </div>
+                    <div class="form-group">
+                        <label for="input-co">Monóxido de carbono (ppm):</label>
+                        <input type="number" id="input-co" class="form-control" min="0" step="0.1" value="2.0">
+                    </div>
+                    <div class="form-group">
+                        <label for="input-no2">Dióxido de nitrogênio (µg/m³):</label>
+                        <input type="number" id="input-no2" class="form-control" min="0" step="0.1" value="50.0">
+                    </div>
+                    <div class="form-group">
+                        <label for="input-so2">Dióxido de enxofre (µg/m³):</label>
+                        <input type="number" id="input-so2" class="form-control" min="0" step="0.1" value="10.0">
+                    </div>
+                    <div class="form-group">
+                        <label for="input-pts">Partículas totais em suspensão (µg/m³, opcional):</label>
+                        <input type="number" id="input-pts" class="form-control" min="0" step="0.1" placeholder="Opcional">
+                    </div>
+                </div>
+            </details>
+
+            <!-- Fumaça -->
+            <details class="sensor-details">
+                <summary>Fumaça</summary>
+                <div class="form-group">
+                    <label for="input-ringelmann">Intensidade da fumaça (escala de 0 a 5):</label>
+                    <select id="input-ringelmann" class="form-control">
+                        <option value="0">0 = Invisível</option>
+                        <option value="1">1 = Levíssima</option>
+                        <option value="2">2 = Leve</option>
+                        <option value="3">3 = Média</option>
+                        <option value="4">4 = Densa</option>
+                        <option value="5">5 = Muito densa</option>
+                    </select>
+                </div>
+            </details>
+
+            <!-- Nível do rio -->
+            <details class="sensor-details">
+                <summary>Nível do rio</summary>
+                <div class="form-group">
+                    <label for="input-level-cm">Nível do rio (cm):</label>
+                    <input type="number" id="input-level-cm" class="form-control" min="0" step="1" value="80.0">
+                </div>
+            </details>
+
+            <!-- Umidade do solo -->
+            <details class="sensor-details">
+                <summary>Umidade do solo</summary>
+                <div class="form-group">
+                    <label for="input-vwc-pct">Umidade do solo (%):</label>
+                    <input type="number" id="input-vwc-pct" class="form-control" min="0" max="100" step="0.5" value="10.0">
+                </div>
+            </details>
+
+            <!-- Vento -->
+            <details class="sensor-details">
+                <summary>Vento</summary>
+                <div class="sensor-grid">
+                    <div class="form-group">
+                        <label for="input-wind-speed">Velocidade (m/s):</label>
+                        <input type="number" id="input-wind-speed" class="form-control" min="0" step="0.1" value="2.0">
+                    </div>
+                    <div class="form-group">
+                        <label for="input-wind-dir">Direção (graus):</label>
+                        <input type="number" id="input-wind-dir" class="form-control" min="0" max="359.9" step="1" value="90.0">
+                    </div>
+                    <div class="form-group">
+                        <label for="input-wind-gust">Rajada (m/s):</label>
+                        <input type="number" id="input-wind-gust" class="form-control" min="0" step="0.1" value="4.0">
+                    </div>
+                </div>
+            </details>
+
+            <div class="button-group" style="margin-top:16px;">
+                <button id="btn-send-rest" class="btn btn-primary btn-block">Enviar dados</button>
+            </div>
+        </section>
+
+        <!-- ANÁLISE -->
+        <section class="card">
+            <h2>2. Análise</h2>
+            <div id="analysis-steps" class="analysis-steps">
+                <div class="analysis-step" data-step="validando">Validando dados</div>
+                <div class="analysis-step" data-step="consultando">Consultando materiais</div>
+                <div class="analysis-step" data-step="gerando">Gerando boletim</div>
+            </div>
+            <p class="muted-note" id="analysis-message">Preencha os dados e clique em "Enviar dados". A análise começa automaticamente.</p>
+        </section>
+
+        <!-- REVISÃO DO BOLETIM -->
+        <section class="card" id="draft-section" style="display:none;">
+            <h2>3. Boletim para revisão</h2>
+            <div id="draft-status" class="draft-status"></div>
+            <div id="draft-title" style="font-weight:700;margin-bottom:6px;"></div>
+            <div id="draft-body" class="draft-body"></div>
+            <div id="draft-citations" class="draft-citations"></div>
+            <div class="button-group">
+                <button id="btn-accept-draft" class="btn btn-success">Aceitar</button>
+                <button id="btn-decline-draft" class="btn btn-danger-outline">Recusar</button>
+            </div>
+            <div id="draft-result" class="draft-result"></div>
+            <div style="margin-top:12px;">
+                <a id="link-after-accept" class="btn btn-outline" href="/index.html#alertas" style="display:none;">Ver em Alertas</a>
+            </div>
+        </section>
+    </main>
+
+    <footer class="app-footer">
+        <p>Ambiente Seguro · Simulador educacional · Revisão humana obrigatória antes de qualquer alerta.</p>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>

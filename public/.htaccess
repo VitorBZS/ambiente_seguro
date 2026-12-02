@@ -1,0 +1,12 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    # Roteia raiz, index.html, login.html e simulator/* pelo front controller para garantir auth
+    RewriteRule ^$ index.php [QSA,L]
+    RewriteRule ^index\.html$ index.php [QSA,L]
+    RewriteRule ^login\.html$ index.php [QSA,L]
+    RewriteRule ^simulator(/.*)?$ index.php [QSA,L]
+
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^ index.php [QSA,L]
+</IfModule>

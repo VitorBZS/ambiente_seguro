@@ -1,0 +1,144 @@
+/* =========================================================================
+ * Ambiente Seguro — Simulador
+ * Estilos específicos do simulador. Componentes compartilhados (cabeçalho,
+ * navegação, cartões, botões, formulários, badges, modal) vêm de
+ * ../css/tokens.css e ../css/dashboard.css.
+ * ========================================================================= */
+
+.container {
+    max-width: 1280px;
+    margin: 22px auto;
+    padding: 0 20px 32px;
+}
+
+/* ACORDEÃO DE SENSORES */
+.sensor-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-3);
+}
+
+@media (max-width: 560px) {
+    .sensor-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.checkbox-group {
+    margin-top: 10px;
+    font-size: 0.88rem;
+    color: var(--text-muted);
+}
+
+.button-group {
+    display: flex;
+    gap: var(--space-3);
+    flex-wrap: wrap;
+}
+
+.button-group .btn {
+    flex: 1;
+}
+
+.btn-danger {
+    background: var(--danger);
+    color: #ffffff;
+}
+.btn-danger:hover:not(:disabled) { background: #7f1d1d; }
+
+/* ETAPAS DA ANÁLISE (linguagem simples, sem termos técnicos) */
+.analysis-steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-3);
+    margin: 12px 0;
+}
+
+.analysis-step {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    background: var(--surface-subtle);
+    text-align: center;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.analysis-step.active {
+    background: var(--info-bg);
+    color: var(--info-text);
+    border-color: #7dd3fc;
+}
+
+.analysis-step.done {
+    background: var(--success-bg);
+    color: var(--success-text);
+    border-color: #86efac;
+}
+
+@media (max-width: 560px) {
+    .analysis-steps {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* RASCUNHO DO BOLETIM (revisão) */
+.draft-status {
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    font-size: 0.85rem;
+    margin-bottom: 12px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-subtle);
+    color: var(--text-muted);
+}
+.draft-status.is-info { background: var(--info-bg); color: var(--info-text); border-color: #7dd3fc; }
+.draft-status.is-error { background: var(--danger-bg); color: var(--danger-text); border-color: #fca5a5; }
+
+.draft-body {
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-size: 0.86rem;
+    color: var(--text);
+    margin-bottom: 12px;
+}
+
+.draft-citations { font-size: 0.84rem; margin-bottom: 12px; }
+.draft-citations ul { padding-left: 18px; }
+.draft-citations li { margin-bottom: 4px; }
+
+.draft-result {
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    font-size: 0.85rem;
+    margin-top: 12px;
+    display: none;
+    font-weight: 600;
+}
+.draft-result.show { display: block; }
+.draft-result.is-success { background: var(--success-bg); color: var(--success-text); border: 1px solid #86efac; }
+.draft-result.is-error { background: var(--danger-bg); color: var(--danger-text); border: 1px solid #fca5a5; }
+
+/* AVISO INICIAL (exibido uma única vez, antes do primeiro uso) */
+.notice-list { margin: 10px 0 18px 18px; font-size: 0.88rem; color: var(--text); }
+.notice-list li { margin-bottom: 6px; }
+
+.app-footer {
+    text-align: center;
+    padding: 18px 20px 28px;
+    color: var(--text-muted);
+    font-size: 0.78rem;
+}
+
+@media (max-width: 768px) {
+    .container {
+        padding: 0 12px 24px;
+        margin-top: 14px;
+    }
+}

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Confirmação de E-mail — Ambiente Seguro</title>
+    <link rel="stylesheet" href="css/tokens.css">
+    <style>
+        .app-header {
+            background: var(--header-bg);
+            color: #f8fafc;
+            padding: 14px 0;
+        }
+        .header-inner {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 0 16px;
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+        }
+        .brand-title { font-weight: 700; }
+        .brand-sub { font-size: 0.78rem; color: #94a3b8; }
+        .shell {
+            min-height: calc(100vh - 54px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px 16px;
+        }
+        .card {
+            width: 100%;
+            max-width: 440px;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 28px;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+            text-align: center;
+        }
+        .card h1 { font-size: 1.25rem; margin: 0 0 8px; }
+        .card p { font-size: 0.9rem; color: var(--text-muted); line-height: 1.5; }
+        .alert {
+            margin-top: 18px;
+            padding: 11px 13px;
+            border-radius: 8px;
+            font-size: 0.86rem;
+            display: none;
+        }
+        .alert.success { background: #f0fdf4; border: 1px solid #86efac; color: #166534; }
+        .alert.error { background: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; }
+        .spinner { margin-top: 18px; color: var(--text-muted); font-size: 0.86rem; display: none; }
+        .actions { margin-top: 20px; }
+        .btn {
+            display: inline-block;
+            padding: 10px 18px;
+            border-radius: 8px;
+            background: var(--primary);
+            color: #fff;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <header class="app-header">
+        <div class="header-inner">
+            <span class="brand-title">Ambiente Seguro</span>
+            <span class="brand-sub">Monitoramento Ambiental Educacional</span>
+        </div>
+    </header>
+
+    <div class="shell">
+        <div class="card">
+            <h1>Confirmação de e-mail</h1>
+            <p id="intro">Estamos processando o seu link de confirmação. Aguarde um instante.</p>
+
+            <div id="spinner" class="spinner">Verificando...</div>
+            <div id="result-success" class="alert success" role="status"></div>
+            <div id="result-error" class="alert error" role="alert"></div>
+
+            <div class="actions">
+                <a class="btn" href="/login.html">Ir para o login</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    (async () => {
+        const intro     = document.getElementById('intro');
+        const spinner   = document.getElementById('spinner');
+        const okEl      = document.getElementById('result-success');
+        const errEl     = document.getElementById('result-error');
+
+        function show(el, msg) { el.textContent = msg; el.style.display = 'block'; }
+
+        const params = new URLSearchParams(window.location.search);
+        const token  = params.get('token');
+
+        // Remove o token da barra de endereços para não persistir em histórico/referrer.
+        if (token) {
+            try {
+                const clean = window.location.pathname;
+                window.history.replaceState({}, document.title, clean);
+            } catch (_) { /* ignore */ }
+        }
+
+        if (!token) {
+            intro.textContent = 'Se você recebeu um e-mail de confirmação, abra o link nele contido para ativar sua conta.';
+            return;
+        }
+
+        intro.textContent = 'Estamos processando o seu link de confirmação. Aguarde um instante.';
+        spinner.style.display = 'block';
+
+        try {
+            const res = await fetch('/api/v1/auth/verify-email?token=' + encodeURIComponent(token), {
+                headers: { 'Accept': 'application/json' }
+            });
+            const data = await res.json().catch(() => ({}));
+            spinner.style.display = 'none';
+
+            if (res.ok && data.status === 'verified') {
+                intro.style.display = 'none';
+                show(okEl, 'Seu e-mail foi confirmado com sucesso. Você já pode entrar com o seu e-mail e senha.');
+            } else {
+                intro.style.display = 'none';
+                show(errEl, 'Não foi possível confirmar o e-mail. O link pode ser inválido, já ter sido usado ou estar expirado. Solicite uma nova confirmação ou faça login para reenviar.');
+            }
+        } catch (_) {
+            spinner.style.display = 'none';
+            intro.style.display = 'none';
+            show(errEl, 'Falha de comunicação com o servidor. Tente novamente mais tarde.');
+        }
+    })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acesso — Ambiente Seguro</title>
+    <link rel="stylesheet" href="css/tokens.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <style>
+        .login-shell {
+            min-height: calc(100vh - 54px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px 16px;
+        }
+        .login-card {
+            width: 100%;
+            max-width: 420px;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 28px;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+        }
+        .login-header {
+            margin-bottom: 22px;
+        }
+        .login-header h1 {
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 4px;
+        }
+        .login-header p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+        .alert-error {
+            background: var(--danger-bg);
+            border: 1px solid #fca5a5;
+            color: var(--danger-text);
+            padding: 10px 12px;
+            border-radius: 7px;
+            font-size: 0.84rem;
+            margin-bottom: 16px;
+            display: none;
+        }
+        .alert-success {
+            background: #f0fdf4;
+            border: 1px solid #86efac;
+            color: #166534;
+            padding: 10px 12px;
+            border-radius: 7px;
+            font-size: 0.84rem;
+            margin-bottom: 16px;
+            display: none;
+        }
+        .login-footnote {
+            margin-top: 16px;
+            padding-top: 14px;
+            border-top: 1px solid var(--border);
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 0;
+            border-bottom: 2px solid var(--border);
+            margin-bottom: 20px;
+        }
+        .tab-btn {
+            flex: 1;
+            background: none;
+            border: none;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -2px;
+            padding: 8px 12px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: color .15s, border-color .15s;
+        }
+        .tab-btn.active {
+            color: var(--primary, #2563eb);
+            border-bottom-color: var(--primary, #2563eb);
+        }
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; }
+        .link-btn {
+            background: none;
+            border: none;
+            color: var(--primary, #2563eb);
+            font-size: 0.82rem;
+            cursor: pointer;
+            text-decoration: underline;
+            padding: 0;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <header class="app-header">
+        <div class="header-inner">
+            <div class="brand-block">
+                <span class="brand-title">Ambiente Seguro</span>
+                <span class="brand-sub">Monitoramento Ambiental Educacional</span>
+            </div>
+            <span class="user-meta">Acesso restrito</span>
+        </div>
+    </header>
+
+    <div class="login-shell">
+        <div class="login-card">
+
+            <!-- Tabs -->
+            <div class="tabs" role="tablist">
+                <button class="tab-btn active" id="tab-login-btn" role="tab" aria-controls="panel-login" aria-selected="true">Entrar</button>
+                <button class="tab-btn" id="tab-register-btn" role="tab" aria-controls="panel-register" aria-selected="false">Criar conta</button>
+                <button class="tab-btn" id="tab-reset-btn" role="tab" aria-controls="panel-reset" aria-selected="false">Recuperar senha</button>
+            </div>
+
+            <!-- ============================================================
+                 PAINEL: LOGIN
+            ============================================================ -->
+            <div id="panel-login" class="tab-panel active" role="tabpanel">
+                <div class="login-header">
+                    <h1>Entrar no sistema</h1>
+                    <p>Insira suas credenciais para acessar o painel da Defesa Civil.</p>
+                </div>
+
+                <div id="login-error" class="alert-error" role="alert"></div>
+
+                <form id="login-form">
+                    <input type="hidden" id="csrf-token" name="csrf_token" value="">
+
+                    <div class="form-group">
+                        <label for="email">E-mail</label>
+                        <input type="email" id="email" class="form-control" required autofocus autocomplete="email">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">Senha</label>
+                        <input type="password" id="password" class="form-control" required autocomplete="current-password">
+                    </div>
+
+                    <button type="submit" id="btn-login" class="btn btn-primary btn-block" style="padding: 10px;">
+                        Entrar
+                    </button>
+                </form>
+
+                <div style="text-align:center; margin-top:12px;">
+                    <button class="link-btn" id="go-reset-from-login">Esqueci minha senha</button>
+                </div>
+            </div>
+
+            <!-- ============================================================
+                 PAINEL: CRIAR CONTA
+            ============================================================ -->
+            <div id="panel-register" class="tab-panel" role="tabpanel">
+                <div class="login-header">
+                    <h1>Criar conta</h1>
+                    <p>Crie sua conta com e-mail e senha. O acesso é liberado imediatamente, sem confirmação por e-mail.</p>
+                </div>
+
+                <div id="register-error"   class="alert-error"   role="alert"></div>
+                <div id="register-success" class="alert-success" role="alert"></div>
+
+                <form id="register-form">
+                    <input type="hidden" id="csrf-token-reg" name="csrf_token" value="">
+
+                    <div class="form-group">
+                        <label for="reg-email">E-mail</label>
+                        <input type="email" id="reg-email" class="form-control" required autocomplete="email">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="reg-password">Senha <small style="color:var(--text-muted)">(mínimo 8 caracteres)</small></label>
+                        <input type="password" id="reg-password" class="form-control" required minlength="8" autocomplete="new-password">
+                    </div>
+
+                    <button type="submit" id="btn-register" class="btn btn-primary btn-block" style="padding: 10px;">
+                        Criar conta
+                    </button>
+                </form>
+            </div>
+
+            <!-- ============================================================
+                 PAINEL: RECUPERAR SENHA
+            ============================================================ -->
+            <div id="panel-reset" class="tab-panel" role="tabpanel">
+                <div class="login-header">
+                    <h1>Recuperar senha</h1>
+                    <p>Informe seu e-mail para receber o link de redefinição.</p>
+                </div>
+
+                <div id="reset-error"   class="alert-error"   role="alert"></div>
+                <div id="reset-success" class="alert-success" role="alert"></div>
+
+                <!-- Step 1: solicitar reset -->
+                <div id="reset-step1">
+                    <form id="reset-request-form">
+                        <div class="form-group">
+                            <label for="reset-email">E-mail</label>
+                            <input type="email" id="reset-email" class="form-control" required autocomplete="email">
+                        </div>
+                        <button type="submit" id="btn-reset-request" class="btn btn-primary btn-block" style="padding: 10px;">
+                            Enviar link de recuperação
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Step 2: definir nova senha (mostrado após receber token) -->
+                <div id="reset-step2" style="display:none;">
+                    <form id="reset-password-form">
+                        <input type="hidden" id="csrf-token-reset" name="csrf_token" value="">
+                        <input type="hidden" id="reset-token-field" name="token" value="">
+
+                        <div class="form-group">
+                            <label for="new-password">Nova senha <small style="color:var(--text-muted)">(mínimo 8 caracteres)</small></label>
+                            <input type="password" id="new-password" class="form-control" required minlength="8" autocomplete="new-password">
+                        </div>
+
+                        <button type="submit" id="btn-reset-password" class="btn btn-primary btn-block" style="padding: 10px;">
+                            Redefinir senha
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+        </div><!-- /.login-card -->
+    </div><!-- /.login-shell -->
+
+    <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+
+        // ----------------------------------------------------------------
+        // Tabs
+        // ----------------------------------------------------------------
+        const tabBtns = {
+            login:    document.getElementById('tab-login-btn'),
+            register: document.getElementById('tab-register-btn'),
+            reset:    document.getElementById('tab-reset-btn'),
+        };
+        const tabPanels = {
+            login:    document.getElementById('panel-login'),
+            register: document.getElementById('panel-register'),
+            reset:    document.getElementById('panel-reset'),
+        };
+
+        function showTab(name) {
+            Object.keys(tabBtns).forEach(k => {
+                tabBtns[k].classList.toggle('active', k === name);
+                tabBtns[k].setAttribute('aria-selected', k === name ? 'true' : 'false');
+                tabPanels[k].classList.toggle('active', k === name);
+            });
+        }
+
+        tabBtns.login.addEventListener('click',    () => showTab('login'));
+        tabBtns.register.addEventListener('click', () => showTab('register'));
+        tabBtns.reset.addEventListener('click',    () => showTab('reset'));
+
+        document.getElementById('go-reset-from-login').addEventListener('click', () => showTab('reset'));
+
+        // ----------------------------------------------------------------
+        // CSRF helpers
+        // ----------------------------------------------------------------
+        async function fetchCsrf() {
+            try {
+                const res  = await fetch('/api/v1/auth/csrf');
+                const data = await res.json();
+                return data.csrf_token || '';
+            } catch { return ''; }
+        }
+
+        const csrfLogin  = document.getElementById('csrf-token');
+        const csrfReg    = document.getElementById('csrf-token-reg');
+        const csrfReset  = document.getElementById('csrf-token-reset');
+
+        // Pre-load one token; individual forms will re-fetch on submit if empty
+        const initialToken = await fetchCsrf();
+        csrfLogin.value = initialToken;
+        csrfReg.value   = initialToken;
+        csrfReset.value = initialToken;
+
+        function showAlert(elId, msg, type = 'error') {
+            const el = document.getElementById(elId);
+            el.textContent = msg;
+            el.style.display = 'block';
+        }
+        function hideAlerts(...ids) {
+            ids.forEach(id => { document.getElementById(id).style.display = 'none'; });
+        }
+
+        // ----------------------------------------------------------------
+        // LOGIN FORM
+        // ----------------------------------------------------------------
+        const loginForm  = document.getElementById('login-form');
+        const btnLogin   = document.getElementById('btn-login');
+
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            hideAlerts('login-error');
+            btnLogin.disabled = true;
+            btnLogin.textContent = 'Autenticando...';
+
+            try {
+                if (!csrfLogin.value) csrfLogin.value = await fetchCsrf();
+                const res = await fetch('/api/v1/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrfLogin.value },
+                    body: JSON.stringify({
+                        email:      document.getElementById('email').value.trim(),
+                        password:   document.getElementById('password').value,
+                        csrf_token: csrfLogin.value,
+                    }),
+                });
+                const data = await res.json();
+                if (res.ok && data.status === 'authenticated') {
+                    window.location.href = '/index.html';
+                } else {
+                    if (res.status === 403 && data.error === 'invalid_csrf') csrfLogin.value = await fetchCsrf();
+                    showAlert('login-error', data.message || 'Credenciais inválidas.', 'error');
+                }
+            } catch {
+                showAlert('login-error', 'Falha de comunicação com o servidor.');
+            } finally {
+                btnLogin.disabled = false;
+                btnLogin.textContent = 'Entrar';
+            }
+        });
+
+        // ----------------------------------------------------------------
+        // REGISTER FORM
+        // ----------------------------------------------------------------
+        const registerForm = document.getElementById('register-form');
+        const btnRegister  = document.getElementById('btn-register');
+
+        registerForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            hideAlerts('register-error', 'register-success');
+            btnRegister.disabled = true;
+            btnRegister.textContent = 'Registrando...';
+
+            try {
+                if (!csrfReg.value) csrfReg.value = await fetchCsrf();
+                const res = await fetch('/api/v1/auth/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrfReg.value },
+                    body: JSON.stringify({
+                        email:      document.getElementById('reg-email').value.trim(),
+                        password:   document.getElementById('reg-password').value,
+                        csrf_token: csrfReg.value,
+                    }),
+                });
+                const data = await res.json();
+                if (res.status === 201 && data.status === 'registered') {
+                    showAlert('register-success',
+                        '✔ Conta criada! Faça login com seu e-mail e senha.', 'success');
+                    registerForm.reset();
+                    csrfReg.value = await fetchCsrf();
+                } else {
+                    if (res.status === 403 && data.error === 'invalid_csrf') csrfReg.value = await fetchCsrf();
+                    showAlert('register-error', data.message || 'Erro ao criar conta.', 'error');
+                }
+            } catch {
+                showAlert('register-error', 'Falha de comunicação com o servidor.');
+            } finally {
+                btnRegister.disabled = false;
+                btnRegister.textContent = 'Criar conta';
+            }
+        });
+
+        // ----------------------------------------------------------------
+        // PASSWORD RESET — step 1: request
+        // ----------------------------------------------------------------
+        const resetRequestForm = document.getElementById('reset-request-form');
+        const btnResetReq      = document.getElementById('btn-reset-request');
+
+        resetRequestForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            hideAlerts('reset-error', 'reset-success');
+            btnResetReq.disabled = true;
+            btnResetReq.textContent = 'Enviando...';
+
+            try {
+                const res = await fetch('/api/v1/auth/request-password-reset', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: document.getElementById('reset-email').value.trim() }),
+                });
+                const data = await res.json();
+                if (res.ok && data.status === 'reset_requested') {
+                    showAlert('reset-success',
+                        data.message || 'Se o e-mail estiver cadastrado, você receberá um link de redefinição em breve.', 'success');
+                } else {
+                    showAlert('reset-error', data.message || 'Erro ao solicitar redefinição.', 'error');
+                }
+            } catch {
+                showAlert('reset-error', 'Falha de comunicação com o servidor.');
+            } finally {
+                btnResetReq.disabled = false;
+                btnResetReq.textContent = 'Enviar link de recuperação';
+            }
+        });
+
+        // ----------------------------------------------------------------
+        // PASSWORD RESET — step 2: set new password
+        // ----------------------------------------------------------------
+        const resetPasswordForm = document.getElementById('reset-password-form');
+        const btnResetPwd       = document.getElementById('btn-reset-password');
+
+        // Check for ?token= in URL (link from email)
+        const urlParams = new URLSearchParams(window.location.search);
+        const urlToken  = urlParams.get('token');
+        if (urlToken) {
+            showTab('reset');
+            document.getElementById('reset-token-field').value = urlToken;
+            csrfReset.value = await fetchCsrf();
+            document.getElementById('reset-step1').style.display = 'none';
+            document.getElementById('reset-step2').style.display = 'block';
+        }
+
+        resetPasswordForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            hideAlerts('reset-error', 'reset-success');
+            btnResetPwd.disabled = true;
+            btnResetPwd.textContent = 'Redefinindo...';
+
+            try {
+                if (!csrfReset.value) csrfReset.value = await fetchCsrf();
+                const res = await fetch('/api/v1/auth/reset-password', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrfReset.value },
+                    body: JSON.stringify({
+                        token:        document.getElementById('reset-token-field').value,
+                        new_password: document.getElementById('new-password').value,
+                        csrf_token:   csrfReset.value,
+                    }),
+                });
+                const data = await res.json();
+                if (res.ok && data.status === 'password_reset') {
+                    showAlert('reset-success', '✔ Senha redefinida com sucesso! Faça login.', 'success');
+                    resetPasswordForm.reset();
+                    document.getElementById('reset-step1').style.display = 'block';
+                    document.getElementById('reset-step2').style.display = 'none';
+                    setTimeout(() => showTab('login'), 2500);
+                } else {
+                    if (res.status === 403 && data.error === 'invalid_csrf') csrfReset.value = await fetchCsrf();
+                    showAlert('reset-error', data.message || 'Erro ao redefinir senha.', 'error');
+                }
+            } catch {
+                showAlert('reset-error', 'Falha de comunicação com o servidor.');
+            } finally {
+                btnResetPwd.disabled = false;
+                btnResetPwd.textContent = 'Redefinir senha';
+            }
+        });
+
+    });
+    </script>
+</body>
+</html>

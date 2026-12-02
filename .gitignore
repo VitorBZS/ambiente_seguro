@@ -1,0 +1,23 @@
+# === Segredos e ambiente (NUNCA versionar) ===
+.env
+.env.*
+!.env.example
+
+# === Dependências (instale com npm ci) ===
+node_modules/
+
+# === Backups e dados locais ===
+database/backups/
+
+# === Artefatos locais do editor / share ===
+.trae-html-share-packages/
+
+# === Logs e temporários ===
+*.log
+*.tmp
+
+# === Sistema operacional / IDE ===
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

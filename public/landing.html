@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ambiente Seguro — Plataforma Educacional</title>
+    <link rel="stylesheet" href="css/tokens.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <style>
+        .landing-shell {
+            min-height: calc(100vh - 60px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 32px 16px;
+        }
+        .landing-card {
+            width: 100%;
+            max-width: 720px;
+            background: var(--card-bg, #ffffff);
+            border: 1px solid var(--border, #e2e8f0);
+            border-radius: 12px;
+            padding: 36px 32px;
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+        }
+        .landing-badge {
+            display: inline-block;
+            background: var(--info-bg, #e0f2fe);
+            color: var(--info-text, #075985);
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 9999px;
+            margin-bottom: 14px;
+            letter-spacing: 0.02em;
+        }
+        .landing-card h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--text, #0f172a);
+            margin-bottom: 16px;
+            line-height: 1.25;
+        }
+        .landing-description {
+            color: var(--text, #0f172a);
+            font-size: 0.98rem;
+            line-height: 1.65;
+            margin-bottom: 20px;
+        }
+        .landing-features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+            margin-bottom: 28px;
+        }
+        .feature-item {
+            background: var(--surface-subtle, #f8fafc);
+            border: 1px solid var(--border, #e2e8f0);
+            border-radius: 8px;
+            padding: 12px 14px;
+            font-size: 0.86rem;
+            color: var(--text-muted, #475569);
+        }
+        .feature-item strong {
+            display: block;
+            color: var(--text, #0f172a);
+            margin-bottom: 4px;
+        }
+        .landing-actions {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+        .btn-enter {
+            display: inline-block;
+            background: var(--primary, #0c4a6e);
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            padding: 11px 26px;
+            border-radius: 8px;
+            transition: background 0.15s;
+        }
+        .btn-enter:hover {
+            background: var(--primary-hover, #075985);
+        }
+        .landing-footer {
+            text-align: center;
+            padding: 16px;
+            font-size: 0.82rem;
+            color: var(--text-muted, #64748b);
+        }
+    </style>
+</head>
+<body>
+    <header class="app-header">
+        <div class="header-inner">
+            <div class="brand-block">
+                <span class="brand-title">Ambiente Seguro</span>
+                <span class="brand-sub">Plataforma Educacional de Monitoramento Ambiental</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="landing-shell">
+        <section class="landing-card">
+            <span class="landing-badge">PROJETO ACADÊMICO • TELEMETRIA &amp; RISCO</span>
+            <h1>Ambiente Seguro — Plataforma Educacional</h1>
+
+            <p class="landing-description">
+                O <strong>Ambiente Seguro</strong> é uma plataforma educacional desenvolvida para demonstrar o fluxo completo de monitoramento ambiental e análise de risco hidrometeorológico: desde a ingestão de telemetria multi-sensor (contrato v1.0), avaliação determinística de risco e cálculo didático do Índice de Qualidade do Ar (IQAr), até a geração assistida de boletins informativos.
+            </p>
+            <p class="landing-description">
+                Cenários, medições e alertas são simulados para fins de estudo: não representam condições reais de campo nem substituem alertas oficiais de órgãos de defesa civil.
+            </p>
+
+            <div class="landing-features">
+                <div class="feature-item">
+                    <strong>7 Dimensões Ambientais</strong>
+                    Chuva, nível do rio, umidade do solo, vento, fumaça (Ringelmann), temperatura/umidade e qualidade do ar.
+                </div>
+                <div class="feature-item">
+                    <strong>Motor de Risco v1.0</strong>
+                    Classificação discreta por estados, regras de interação e proteção contra dados obsoletos.
+                </div>
+                <div class="feature-item">
+                    <strong>Simulador IoT Integrado</strong>
+                    Cenários pré-definidos e envio via REST ou MQTT para testes controlados em ambiente isolado.
+                </div>
+            </div>
+
+            <div class="landing-actions">
+                <a href="/login.html" class="btn-enter">Entrar</a>
+            </div>
+        </section>
+    </main>
+
+    <footer class="landing-footer">
+        Ambiente Seguro — Plataforma Educacional. Uso exclusivamente acadêmico e demonstrativo.
+    </footer>
+</body>
+</html>

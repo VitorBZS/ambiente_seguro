@@ -416,9 +416,23 @@ assertEq(count($noHits), 0, 'RAG returns empty when relevance is below threshold
 // =========================================================================
 $aiFallback = new GeminiAIProvider('dummy_mock_key');
 $fb = $aiFallback->generateBulletin(['risk_level' => 'ALERT', 'station_id' => 'STATION-01', 'run_id' => 'run-x', 'details' => ['overall_state' => 'ALERT', 'dimensions' => []]], []);
-assertTrue(str_contains($fb['title'], 'SIMULADO'), 'Fallback title clearly marked SIMULADO');
-assertTrue(!str_contains($fb['content'], 'BOLETIM OPERACIONAL DA DEFESA CIVIL'), 'Fallback does not claim official Defesa Civil operational bulletin');
-assertTrue(str_contains($fb['content'], 'Sem suporte documental aprovado encontrado'), 'Fallback explicitly reports missing documentary support');
+assertTrue(!str_contains(mb_strtoupper($fb['title'], 'UTF-8'), '[SIMULADO]'), 'Fallback title does not include SIMULADO prefix');
+// O conteúdo do boletim traz apenas aviso + recomendações. As fontes documentais
+// são exibidas separadamente na interface, não no corpo do boletim.
+$fbText = (string)($fb['content'] ?? '');
+assertTrue(!str_contains($fbText, 'BOLETIM OPERACIONAL DA DEFESA CIVIL'), 'Fallback does not claim official Defesa Civil operational bulletin');
+assertTrue(str_contains($fbText, 'simulação educacional') || str_contains(mb_strtolower($fbText, 'UTF-8'), 'simulação'), 'Fallback keeps educational/simulation notice');
+assertTrue(str_contains($fbText, 'Recomendações à população'), 'Fallback includes a heading for recommendations');
+assertTrue(str_contains($fbText, 'Não há dados suficientes'), 'Fallback indicates when there is no data for recommendations');
+
+$outputValidator = (new ReflectionClass($aiFallback))->getMethod('validateAiOutput');
+$outputValidator->setAccessible(true);
+$validatedAiOutput = $outputValidator->invoke($aiFallback, [
+    'title' => '[SIMULADO] Boletim de orientação',
+    'content' => "Aviso: simulação educacional.\nEvite áreas sujeitas a alagamento.",
+]);
+assertEq($validatedAiOutput['title'], 'Boletim de orientação', 'AI title removes SIMULADO prefix');
+assertTrue(str_contains($validatedAiOutput['content'], 'Recomendações à população'), 'AI output gets recommendation heading');
 
 // =========================================================================
 // 5. Bulletin lifecycle: Generate, Citations, Isolation, Accept, Decline (by run_id), Expiry

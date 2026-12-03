@@ -251,7 +251,8 @@ assertEq($tenCat, 'Moderada', 'Rain 10 mm/h category is Moderada');
 assertTrue($tenCat !== 'Crítica' && $tenCat !== 'CRITICAL', 'Rain 10 mm/h is never Crítica');
 assertTrue($tenSt !== 'CRITICAL', 'Rain 10 mm/h state is not CRITICAL');
 
-// A categoria de intensidade deve aparecer no texto de NOVOS boletins.
+// O conteúdo do boletim traz recomendações à população com base nas leituras,
+// sem repetir os dados brutos (estes são exibidos nos cards da interface).
 // Usa o provedor em modo resumo automático (sem IA) — sem dependência de rede.
 $aiProvider = new \AmbienteSeguro\AI\GeminiAIProvider('dummy_mock_key');
 $bulletin = $aiProvider->generateBulletin([
@@ -263,9 +264,11 @@ $bulletin = $aiProvider->generateBulletin([
         ],
     ],
 ], []);
-$bulletinText = (string)($bulletin['content'] ?? '');
-assertTrue(str_contains($bulletinText, 'Moderada'), 'New bulletin shows rain category Moderada');
-assertTrue(str_contains($bulletinText, '10 mm/h'), 'New bulletin shows rain rate 10 mm/h');
+$bulletinText = mb_strtolower((string)($bulletin['content'] ?? ''), 'UTF-8');
+assertTrue(str_contains($bulletinText, 'chuva'), 'New bulletin brings a rain recommendation');
+assertTrue(str_contains($bulletinText, 'recomendações à população'), 'New bulletin includes recommendation heading');
+assertTrue(!str_contains($bulletinText, '10 mm/h'), 'New bulletin does not repeat raw rain rate in content');
+assertTrue(!str_contains(mb_strtoupper((string)($bulletin['title'] ?? ''), 'UTF-8'), '[SIMULADO]'), 'New bulletin title does not include SIMULADO prefix');
 
 $mRiver = $ref->getMethod('classifyRiverPct');
 $mRiver->setAccessible(true);

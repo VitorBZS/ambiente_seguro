@@ -29,6 +29,11 @@ document.addEventListener('DOMContentLoaded', () => {
         return el;
     }
 
+    function displayBulletinTitle(title, fallback) {
+        const cleanTitle = String(title || '').replace(/^\s*\[SIMULADO\]\s*/i, '').trim();
+        return cleanTitle || fallback;
+    }
+
     function clear(node) {
         if (node) node.replaceChildren();
     }
@@ -625,7 +630,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const headMain = document.createElement('div');
         headMain.className = 'alert-head-main';
-        headMain.appendChild(createTextEl('h3', b.title || `Alerta #${b.id}`, 'alert-title'));
+        headMain.appendChild(createTextEl('h3', displayBulletinTitle(b.title, `Alerta #${b.id}`), 'alert-title'));
 
         const metaRow = document.createElement('div');
         metaRow.className = 'alert-meta-row';
@@ -853,7 +858,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 const tdId = createTextEl('td', `#${b.id}`);
                 tdId.setAttribute('data-label', 'N°');
-                const tdTitle = createTextEl('td', b.title || `Boletim #${b.id}`);
+                const tdTitle = createTextEl('td', displayBulletinTitle(b.title, `Boletim #${b.id}`));
                 tdTitle.setAttribute('data-label', 'Título');
 
                 const tdStatus = document.createElement('td');
@@ -927,7 +932,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 tr.querySelector('td')?.textContent === `#${b.id}`);
         });
 
-        document.getElementById('detail-bulletin-title').textContent = b.title || `Boletim #${b.id}`;
+        document.getElementById('detail-bulletin-title').textContent = displayBulletinTitle(b.title, `Boletim #${b.id}`);
 
         const statusEl = document.getElementById('detail-bulletin-status');
         const info = statusInfo(b.status);
